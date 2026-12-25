@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1e40af" />
+  <meta name="description" content="Absensi QR — Aplikasi absensi siswa berbasis QR Code real-time untuk guru Matematika (12 kelompok, 360 siswa)." />
+  <title>Absensi QR — Absensi Siswa Matematika</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- ========== TOP APP BAR ========== -->
+  <header class="app-header no-print">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+            <path d="M14 14h3v3h-3z"></path>
+            <path d="M20 14v3"></path>
+            <path d="M14 20h6"></path>
+            <path d="M17 17h3"></path>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Absensi <span class="brand-accent">QR</span></h1>
+          <p class="brand-sub" id="headerSubtitle">Absensi Matematika &bull; 12 Kelas</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="sync-status-group">
+          <button id="statusBadgeBtn" class="status-pill is-offline" type="button" title="Status koneksi backend (klik untuk buka pengaturan)">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="statusBadgeText">Memeriksa...</span>
+          </button>
+          <span id="lastSyncTimeText" class="last-sync-text" title="Waktu terakhir sinkronisasi data siswa">Belum sync</span>
+        </div>
+
+        <button id="headerSyncBtn" class="sync-refresh-btn" type="button" aria-label="Sinkronkan data sekarang" title="Sinkronkan ulang dari Google Spreadsheet">
+          <span class="sync-refresh-icon" aria-hidden="true">↻</span>
+          <span class="sync-refresh-label">Sync</span>
+        </button>
+
+        <button id="openSettingsBtn" class="icon-btn" type="button" aria-label="Pengaturan" title="Pengaturan Koneksi">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Desktop Navigation Tabs -->
+    <nav class="desktop-nav" aria-label="Menu Utama">
+      <button class="nav-tab is-active" data-tab="scan" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 7V5a2 2 0 0 1 2-2h2"></path>
+          <path d="M17 3h2a2 2 0 0 1 2 2v2"></path>
+          <path d="M21 17v2a2 2 0 0 1-2 2h-2"></path>
+          <path d="M7 21H5a2 2 0 0 1-2-2v-2"></path>
+          <line x1="7" y1="12" x2="17" y2="12"></line>
+        </svg>
+        <span>Scan Absensi</span>
+      </button>
+      <button class="nav-tab" data-tab="siswa" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+          <circle cx="9" cy="7" r="4"></circle>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+        </svg>
+        <span>Data Siswa</span>
+      </button>
+      <button class="nav-tab" data-tab="cetak" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="6 9 6 2 18 2 18 9"></polyline>
+          <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+          <rect x="6" y="14" width="12" height="8"></rect>
+        </svg>
+        <span>Cetak ID Card</span>
+      </button>
+      <button class="nav-tab" data-tab="rekap" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="20" x2="18" y2="10"></line>
+          <line x1="12" y1="20" x2="12" y2="4"></line>
+          <line x1="6" y1="20" x2="6" y2="14"></line>
+        </svg>
+        <span>Rekap Absensi</span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- ========== MAIN CONTENT ========== -->
+  <main class="app-main">
+    <!-- Offline Queue Banner -->
+    <div id="offlineQueueBanner" class="queue-banner no-print hidden" role="status">
+      <div class="queue-banner-info">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+        <span id="offlineQueueText">0 data absensi tersimpan lokal (belum terkirim ke Spreadsheet).</span>
+      </div>
+      <button id="retryQueueBtn" class="btn btn-sm btn-warning" type="button">Kirim Ulang</button>
+    </div>
+
+    <!-- ==================== TAB 1: SCAN ABSENSI ==================== -->
+    <section id="tab-scan" class="tab-panel is-active no-print" aria-labelledby="heading-scan">
+      <div class="panel-grid scan-grid">
+        <!-- Left Column: Scanner Controls -->
+        <div class="card scanner-card">
+          <div class="card-header">
+            <div>
+              <h2 id="heading-scan" class="card-title">Scan Absensi Siswa</h2>
+              <p class="card-subtitle">Arahkan QR ID Card ke kamera atau gunakan scanner USB</p>
+            </div>
+            <div class="today-chip" id="scanTodayDate"></div>
+          </div>
+
+          <!-- Active Class Selector & Progress -->
+          <div class="form-row">
+            <div class="form-group flex-1">
+              <label for="scanKelasSelect" class="form-label">Kelas / Kelompok Aktif</label>
+              <select id="scanKelasSelect" class="form-select"></select>
+            </div>
+            <div class="progress-badge" title="Jumlah siswa kelas aktif yang sudah tercatat hari ini">
+              <span class="progress-label">Hari Ini</span>
+              <span class="progress-value"><strong id="scanProgressCount">0</strong>/<span id="scanProgressTotal">30</span></span>
+            </div>
+          </div>
+
+          <!-- Camera Viewport -->
+          <div class="scanner-shell" id="scannerShell">
+            <div id="qrReader" class="qr-reader"></div>
+            <div id="scannerPlaceholder" class="scanner-placeholder">
+              <div class="scanner-icon-ring" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                  <circle cx="12" cy="13" r="4"></circle>
+                </svg>
+              </div>
+              <p class="placeholder-title">Kamera Siap Digunakan</p>
+              <p class="placeholder-desc">Tekan tombol <strong>Mulai Kamera</strong> di bawah untuk memindai QR Code siswa.</p>
+            </div>
+          </div>
+
+          <div id="cameraErrorBox" class="inline-alert is-error hidden" role="alert"></div>
+
+          <!-- Camera Control Buttons -->
+          <div class="scanner-controls">
+            <button id="toggleCameraBtn" class="btn btn-primary btn-lg flex-1" type="button">
+              <svg id="cameraBtnIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="5 3 19 12 5 21 5 3"></polygon>
+              </svg>
+              <span id="cameraBtnText">Mulai Kamera</span>
+            </button>
+            <button id="soundToggleBtn" class="btn btn-secondary btn-icon-lg" type="button" title="Suara beep aktif (klik untuk matikan/nyalakan)" aria-pressed="true">
+              <svg id="soundOnIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+              </svg>
+              <svg id="soundOffIcon" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <line x1="23" y1="9" x2="17" y2="15"></line>
+                <line x1="17" y1="9" x2="23" y2="15"></line>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Manual / USB Barcode Scanner Input -->
+          <form id="manualScanForm" class="manual-scan-box" autocomplete="off">
+            <label for="manualIdInput" class="form-label">Input Manual / Barcode Scanner USB</label>
+            <div class="input-with-btn">
+              <input
+                id="manualIdInput"
+                type="text"
+                class="form-input mono-input"
+                placeholder="Contoh: K01-01 lalu tekan Enter"
+                autocapitalize="characters"
+                spellcheck="false"
+              />
+              <button class="btn btn-primary" type="submit">Catat</button>
+            </div>
+            <p class="form-hint">Scanner USB otomatis mengetik ID lalu menekan Enter. ID beda kelompok tetap dicatat ke kelompok asalnya.</p>
+          </form>
+
+          <!-- Last Scan Highlight Card -->
+          <div id="lastScanCard" class="last-scan-card hidden" aria-live="polite">
+            <div class="last-scan-meta">
+              <span class="badge badge-hadir" id="lastScanBadge">Hadir</span>
+              <span class="mono-id" id="lastScanId">K01-01</span>
+              <span class="last-scan-time" id="lastScanTime">00:00</span>
+            </div>
+            <div class="last-scan-name" id="lastScanName">Nama Siswa</div>
+            <div class="last-scan-kelas" id="lastScanKelas">Kelompok 1</div>
+          </div>
+        </div>
+
+        <!-- Right Column: Scanned Today List -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Daftar Scan Hari Ini</h3>
+              <p class="card-subtitle">Klik status untuk mengubah cepat (otomatis terkirim)</p>
+            </div>
+            <div class="segment-control" role="group" aria-label="Filter daftar scan">
+              <button id="scanFilterActiveBtn" class="segment-btn is-active" type="button">Kelas Aktif</button>
+              <button id="scanFilterAllBtn" class="segment-btn" type="button">Semua</button>
+            </div>
+          </div>
+
+          <!-- Quick Stats Pills -->
+          <div class="mini-stats" id="scanMiniStats">
+            <span class="mini-stat stat-hadir">Hadir <strong id="scanStatHadir">0</strong></span>
+            <span class="mini-stat stat-izin">Izin <strong id="scanStatIzin">0</strong></span>
+            <span class="mini-stat stat-sakit">Sakit <strong id="scanStatSakit">0</strong></span>
+            <span class="mini-stat stat-alpa">Alpa <strong id="scanStatAlpa">0</strong></span>
+          </div>
+
+          <div id="recentScanList" class="scan-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: DATA SISWA ==================== -->
+    <section id="tab-siswa" class="tab-panel no-print" aria-labelledby="heading-siswa">
+      <div class="card">
+        <div class="card-header flex-wrap">
+          <div>
+            <h2 id="heading-siswa" class="card-title">Data Siswa &amp; Label Kelas</h2>
+            <p class="card-subtitle">Ubah nama tanpa mencetak ulang QR Code. ID permanen selalu terhubung real-time.</p>
+          </div>
+          <div class="header-btn-group">
+            <button id="syncSiswaBtn" class="btn btn-secondary" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="23 4 23 10 17 10"></polyline>
+                <polyline points="1 20 1 14 7 14"></polyline>
+                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+              </svg>
+              <span>Sinkronisasi dari Spreadsheet</span>
+            </button>
+            <button id="saveAllSiswaBtn" class="btn btn-primary" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                <polyline points="7 3 7 8 15 8"></polyline>
+              </svg>
+              <span id="saveAllBtnText">Simpan Perubahan ke Spreadsheet</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Class Selector + Custom Label Editor -->
+        <div class="toolbar-panel">
+          <div class="form-group toolbar-select">
+            <label for="siswaKelasSelect" class="form-label">Pilih Kelompok</label>
+            <select id="siswaKelasSelect" class="form-select"></select>
+          </div>
+
+          <div class="form-group flex-1">
+            <label for="kelasLabelInput" class="form-label">Ubah Label Nama Kelas (Tampilan &amp; Kartu)</label>
+            <div class="input-with-btn">
+              <input id="kelasLabelInput" type="text" class="form-input" placeholder="Misal: VII-A, VIII-B, IX-C..." maxlength="32" />
+              <button id="saveKelasLabelBtn" class="btn btn-secondary" type="button">Simpan Label</button>
+              <button id="resetKelasLabelBtn" class="btn btn-ghost" type="button" title="Kembalikan ke nama default">Reset</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bulk Edit (Paste) Toggle & Card -->
+        <div class="bulk-section">
+          <button id="toggleBulkBtn" class="bulk-toggle-btn" type="button" aria-expanded="false" aria-controls="bulkEditPanel">
+            <span>
+              <strong>Edit Massal (Paste 30 Nama)</strong>
+              <small>Tempel daftar nama dari Excel / WhatsApp — satu baris satu nama</small>
+            </span>
+            <svg class="chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
+
+          <div id="bulkEditPanel" class="bulk-panel hidden">
+            <div class="form-group">
+              <div class="label-row">
+                <label for="bulkTextarea" class="form-label">Daftar Nama Siswa (baris 1 = <span id="bulkFirstId">K01-01</span>)</label>
+                <span id="bulkLineCount" class="line-counter">0 / 30 baris</span>
+              </div>
+              <textarea
+                id="bulkTextarea"
+                class="form-textarea"
+                rows="8"
+                placeholder="Tempel 30 nama di sini, contoh:&#10;Ahmad Fauzi&#10;Budi Santoso&#10;Citra Lestari&#10;..."
+              ></textarea>
+            </div>
+            <div class="bulk-actions">
+              <button id="applyBulkBtn" class="btn btn-primary" type="button">Terapkan ke Daftar</button>
+              <button id="clearBulkBtn" class="btn btn-ghost" type="button">Kosongkan</button>
+              <span class="form-hint">Setelah diterapkan, klik <strong>Simpan Perubahan ke Spreadsheet</strong> agar tersimpan di Google Sheets.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dirty Changes Bar -->
+        <div id="dirtyStatusBar" class="dirty-bar hidden">
+          <span id="dirtyStatusText">Ada 0 perubahan nama belum disinkronkan ke Spreadsheet.</span>
+        </div>
+
+        <!-- Students Table -->
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width: 54px;">No</th>
+                <th style="width: 120px;">ID QR</th>
+                <th>Nama Siswa (Edit Langsung)</th>
+                <th style="width: 118px; text-align: right;">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="siswaTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: CETAK ID CARD ==================== -->
+    <section id="tab-cetak" class="tab-panel" aria-labelledby="heading-cetak">
+      <div class="card no-print cetak-controls-card">
+        <div class="card-header flex-wrap">
+          <div>
+            <h2 id="heading-cetak" class="card-title">Cetak ID Card Siswa (CR-80 / KTP)</h2>
+            <p class="card-subtitle">Ukuran standar 54 &times; 85,6 mm vertikal &bull; Otomatis tertata rapi 9 kartu per lembar A4</p>
+          </div>
+          <button id="printCardsBtn" class="btn btn-primary btn-lg" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 6 2 18 2 18 9"></polyline>
+              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+              <rect x="6" y="14" width="12" height="8"></rect>
+            </svg>
+            <span>Cetak / Simpan PDF</span>
+          </button>
+        </div>
+
+        <div class="toolbar-panel cetak-toolbar">
+          <div class="form-group toolbar-select">
+            <label for="cetakKelasSelect" class="form-label">Pilih Kelompok</label>
+            <select id="cetakKelasSelect" class="form-select"></select>
+          </div>
+
+          <label class="toggle-card" for="blankNameToggle">
+            <input id="blankNameToggle" type="checkbox" class="toggle-input" />
+            <span class="toggle-switch" aria-hidden="true"></span>
+            <span class="toggle-text">
+              <strong>Gunakan garis nama kosong (untuk tulis manual spidol/stiker)</strong>
+              <small id="blankNameModeHint">Saat ini: Tampilkan nama dari database</small>
+            </span>
+          </label>
+        </div>
+
+        <div class="print-tips">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="16" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+          </svg>
+          <span>Tips cetak: Gunakan kertas <strong>A4</strong>, skala <strong>100% (Default)</strong>, aktifkan <strong>Background graphics</strong>, dan matikan <em>Headers &amp; footers</em>. Total 30 kartu = 4 lembar A4 (9 + 9 + 9 + 3 kartu).</span>
+        </div>
+
+        <div id="qrLibErrorBox" class="inline-alert is-error hidden"></div>
+      </div>
+
+      <!-- Print Area -->
+      <div id="idCardPrintArea" class="idcard-sheet" aria-label="Preview ID Card Siap Cetak"></div>
+    </section>
+
+    <!-- ==================== TAB 4: REKAP ABSENSI ==================== -->
+    <section id="tab-rekap" class="tab-panel no-print" aria-labelledby="heading-rekap">
+      <div class="card">
+        <div class="card-header flex-wrap">
+          <div>
+            <h2 id="heading-rekap" class="card-title">Rekap Absensi</h2>
+            <p class="card-subtitle">Ringkasan kehadiran harian per kelompok dan ekspor laporan</p>
+          </div>
+          <div class="header-btn-group">
+            <button id="exportCsvBtn" class="btn btn-secondary" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              <span>Export CSV (Excel)</span>
+            </button>
+            <a id="openSpreadsheetLink" class="btn btn-success" href="https://docs.google.com/spreadsheets/d/17d1Q-evorYBJhFULGoehW6VfyiXxcSrOtksvmDh_h5A/edit" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                <polyline points="15 3 21 3 21 9"></polyline>
+                <line x1="10" y1="14" x2="21" y2="3"></line>
+              </svg>
+              <span>Buka Google Spreadsheet</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="toolbar-panel">
+          <div class="form-group toolbar-select">
+            <label for="rekapKelasSelect" class="form-label">Filter Kelompok</label>
+            <select id="rekapKelasSelect" class="form-select"></select>
+          </div>
+          <div class="form-group toolbar-date">
+            <label for="rekapDateInput" class="form-label">Tanggal</label>
+            <input id="rekapDateInput" type="date" class="form-input" />
+          </div>
+          <div class="form-group flex-1">
+            <label for="rekapSearchInput" class="form-label">Cari Siswa / ID</label>
+            <input id="rekapSearchInput" type="search" class="form-input" placeholder="Ketik nama atau ID (misal K01-05)..." />
+          </div>
+        </div>
+
+        <!-- Stat Cards -->
+        <div class="stats-grid">
+          <div class="stat-card stat-card-hadir">
+            <span class="stat-label">Total Hadir</span>
+            <strong class="stat-value" id="rekapTotalHadir">0</strong>
+          </div>
+          <div class="stat-card stat-card-izin">
+            <span class="stat-label">Izin</span>
+            <strong class="stat-value" id="rekapTotalIzin">0</strong>
+          </div>
+          <div class="stat-card stat-card-sakit">
+            <span class="stat-label">Sakit</span>
+            <strong class="stat-value" id="rekapTotalSakit">0</strong>
+          </div>
+          <div class="stat-card stat-card-alpa">
+            <span class="stat-label">Alpa</span>
+            <strong class="stat-value" id="rekapTotalAlpa">0</strong>
+          </div>
+          <div class="stat-card stat-card-pct">
+            <span class="stat-label">Kehadiran</span>
+            <strong class="stat-value" id="rekapPersentase">0%</strong>
+            <div class="pct-bar-track" aria-hidden="true">
+              <div class="pct-bar-fill" id="rekapPctBar" style="width: 0%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <p class="rekap-note" id="rekapSummaryText">Menampilkan 0 siswa</p>
+
+        <!-- Recap Table -->
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width: 100px;">ID</th>
+                <th style="width: 120px;">Kelas</th>
+                <th>Nama Siswa</th>
+                <th style="width: 90px;">Waktu</th>
+                <th style="width: 220px;">Status Kehadiran</th>
+              </tr>
+            </thead>
+            <tbody id="rekapTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========== MOBILE BOTTOM NAV ========== -->
+  <nav class="bottom-nav no-print" aria-label="Navigasi Bawah">
+    <button class="bottom-nav-btn is-active" data-tab="scan" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 7V5a2 2 0 0 1 2-2h2"></path>
+        <path d="M17 3h2a2 2 0 0 1 2 2v2"></path>
+        <path d="M21 17v2a2 2 0 0 1-2 2h-2"></path>
+        <path d="M7 21H5a2 2 0 0 1-2-2v-2"></path>
+        <line x1="7" y1="12" x2="17" y2="12"></line>
+      </svg>
+      <span>Scan</span>
+    </button>
+    <button class="bottom-nav-btn" data-tab="siswa" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+        <circle cx="9" cy="7" r="4"></circle>
+        <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+      </svg>
+      <span>Siswa</span>
+    </button>
+    <button class="bottom-nav-btn" data-tab="cetak" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="6 9 6 2 18 2 18 9"></polyline>
+        <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+        <rect x="6" y="14" width="12" height="8"></rect>
+      </svg>
+      <span>ID Card</span>
+    </button>
+    <button class="bottom-nav-btn" data-tab="rekap" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="18" y1="20" x2="18" y2="10"></line>
+        <line x1="12" y1="20" x2="12" y2="4"></line>
+        <line x1="6" y1="20" x2="6" y2="14"></line>
+      </svg>
+      <span>Rekap</span>
+    </button>
+  </nav>
+
+  <!-- ========== SETTINGS MODAL ========== -->
+  <div id="settingsModal" class="modal-backdrop no-print hidden" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <h2 id="settingsModalTitle" class="modal-title">Pengaturan Koneksi</h2>
+          <p class="card-subtitle">Atur endpoint Google Apps Script &amp; Google Spreadsheet</p>
+        </div>
+        <button id="closeSettingsBtn" class="icon-btn" type="button" aria-label="Tutup pengaturan">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="conn-status-box" id="modalConnBox">
+          <div class="conn-status-head">
+            <span class="status-dot" aria-hidden="true"></span>
+            <strong id="modalConnTitle">Belum diuji</strong>
+          </div>
+          <p id="modalConnDesc">Tekan <strong>Test Koneksi API</strong> untuk memeriksa status server Google Apps Script.</p>
+        </div>
+
+        <div class="form-group">
+          <label for="apiUrlInput" class="form-label">URL Web App Google Apps Script</label>
+          <input id="apiUrlInput" type="url" class="form-input" placeholder="https://script.google.com/macros/s/.../exec" />
+        </div>
+
+        <div class="form-group">
+          <label for="sheetUrlInput" class="form-label">URL Google Spreadsheet</label>
+          <input id="sheetUrlInput" type="url" class="form-input" placeholder="https://docs.google.com/spreadsheets/d/.../edit" />
+        </div>
+
+        <div class="modal-inline-actions">
+          <button id="testApiBtn" class="btn btn-secondary" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+            </svg>
+            <span>Test Koneksi API</span>
+          </button>
+          <button id="resetUrlsBtn" class="btn btn-ghost" type="button">Kembalikan Default</button>
+        </div>
+
+        <hr class="modal-divider" />
+
+        <div class="settings-footer-info">
+          <span id="modalQueueInfo">Antrean offline: 0 data absensi</span>
+          <button id="modalRetryQueueBtn" class="btn btn-sm btn-warning hidden" type="button">Kirim Ulang</button>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button id="cancelSettingsBtn" class="btn btn-ghost" type="button">Tutup</button>
+        <button id="saveSettingsBtn" class="btn btn-primary" type="button">Simpan Pengaturan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== TOAST CONTAINER ========== -->
+  <div id="toastContainer" class="toast-container no-print" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- ========== CDN LIBRARIES ========== -->
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+
+  <!-- App Logic -->
+  <script src="app.js" defer></script>
+</body>
+</html>

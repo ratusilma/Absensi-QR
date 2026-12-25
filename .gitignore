@@ -1,0 +1,23 @@
+# Environment & Secrets
+.env
+.env.*
+*.pem
+*.key
+config.json
+credentials.json
+
+# Dependencies
+node_modules/
+
+# macOS System Files
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Logs
+*.log
+npm-debug.log*
+
+# Editor / IDE
+.vscode/
+.idea/
